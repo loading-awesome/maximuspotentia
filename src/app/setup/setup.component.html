@@ -1,0 +1,125 @@
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div class="brand-title">
+        <h1>Maximus Potentia</h1>
+        <a class="help-link" aria-label="Read the MP framework" title="Read the MP framework"
+          (click)="openFramework()">?</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="grid setup">
+    <article class="card pad span12">
+      <div class="setup-orientation">
+        <h2>Set Your Operating Context</h2>
+        <p>Maximus Potentia is a daily operating system.</p>
+        <p>You define direction once. The system governs the days.</p>
+        <p>You’ll execute one designed day at a time.</p>
+        <button class="setup-link" (click)="openFramework()">Read the MP framework (5 min)</button>
+      </div>
+
+      <div class="setup-divider"></div>
+
+      <div class="setup-grid">
+        <div class="setup-section span12">
+          <div class="setup-section-title">Long-Term Direction</div>
+          <div class="setup-section-note">THE MISOGI</div>
+          <div class="setup-section-copy">
+            A Misogi is not a goal. It’s a fixed horizon that gives gravity to your daily actions.
+            You do not manage it daily.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Misogi Title</label>
+          <input type="text" [(ngModel)]="settings.misogiTitle" placeholder="Grand Canyon Rim-to-Rim">
+        </div>
+        <div class="form-group">
+          <label>Misogi Date</label>
+          <input type="date" [(ngModel)]="settings.misogiDate">
+          <div class="field-hint">This date does not move.</div>
+          <div class="field-hint" *ngIf="!settings.misogiDate">Pick a date that won’t move.</div>
+        </div>
+        <div class="form-group span12">
+          <label>Misogi Description</label>
+          <textarea rows="3" [(ngModel)]="settings.misogiDesc"
+            placeholder="One sentence. Facts only."></textarea>
+          <div class="field-hint">One sentence. Facts only.</div>
+        </div>
+
+        <div class="setup-section span12">
+          <div class="setup-section-title">Physical Baseline</div>
+          <div class="setup-section-copy">These numbers track trajectory, not daily success.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Start Weight</label>
+          <input type="number" [(ngModel)]="settings.startWeight">
+        </div>
+        <div class="form-group">
+          <label>Goal Weight</label>
+          <input type="number" [(ngModel)]="settings.goalWeight">
+        </div>
+
+        <div class="setup-section span12">
+          <div class="setup-section-title">Review Cadence</div>
+        </div>
+
+        <div class="form-group">
+          <label>Weekly Ops Review Day</label>
+          <select [(ngModel)]="settings.weeklyReviewDay">
+            <option [ngValue]="0">Sunday</option>
+            <option [ngValue]="1">Monday</option>
+            <option [ngValue]="2">Tuesday</option>
+            <option [ngValue]="3">Wednesday</option>
+            <option [ngValue]="4">Thursday</option>
+            <option [ngValue]="5">Friday</option>
+            <option [ngValue]="6">Saturday</option>
+          </select>
+          <div class="field-hint">One structured review per week. No daily reflection.</div>
+        </div>
+      </div>
+
+      <div class="setup-next">
+        <div class="setup-next-title">What Happens Next</div>
+        <ul>
+          <li>You’ll see one designed day at a time.</li>
+          <li>You’ll log facts, not feelings.</li>
+          <li>Progress is reviewed weekly.</li>
+        </ul>
+      </div>
+
+      <div class="setup-actions">
+        <button class="setup-save-btn" (click)="completeSetup()">Begin Day One</button>
+      </div>
+    </article>
+  </section>
+</main>
+
+<div class="modal-backdrop" *ngIf="showFramework">
+  <div class="ops-modal-content">
+    <div class="ops-header">
+      <div>
+        <div class="tag">MP FRAMEWORK</div>
+        <h2>Read the Framework</h2>
+      </div>
+      <button class="ops-cancel-btn" (click)="closeFramework()">✕</button>
+    </div>
+
+    <div class="framework-body">
+      <p>Maximus Potentia is a daily operating system. It is not a challenge.</p>
+      <p>The Misogi is a fixed horizon that gives gravity to daily actions. It does not move.</p>
+      <p>Daily logs capture facts: protocol, actions, outputs. Not sentiment.</p>
+      <p>Progress is reviewed weekly so the system stays aligned.</p>
+    </div>
+
+    <div class="ops-btn-row">
+      <button class="ops-save-btn" (click)="closeFramework()">Return to Setup</button>
+      <a class="setup-link" routerLink="/explainer" (click)="closeFramework()">Open full framework</a>
+    </div>
+  </div>
+</div>

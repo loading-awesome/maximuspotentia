@@ -1,0 +1,152 @@
+.setup-orientation {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.setup-orientation h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 0.6px;
+}
+
+.setup-orientation p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.setup-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 16px 0 20px;
+}
+
+.setup-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent2);
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.setup-link:hover {
+    color: var(--text);
+}
+
+.setup-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.setup-grid .span12 {
+    grid-column: 1 / -1;
+}
+
+.setup-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.setup-next {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.setup-next-title {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.setup-next ul {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.6;
+}
+
+.setup-section {
+    margin-top: 6px;
+}
+
+.setup-section-title {
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.setup-section-note {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-top: 6px;
+}
+
+.setup-section-copy {
+    font-size: 12px;
+    color: var(--text);
+    margin-top: 6px;
+}
+
+.field-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.setup-save-btn {
+    background: var(--accent2);
+    color: black;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.framework-body {
+    display: grid;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+    .setup-grid {
+        grid-template-columns: 1fr;
+    }
+}

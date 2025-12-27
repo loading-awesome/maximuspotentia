@@ -1,0 +1,718 @@
+<div class="grain"></div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-backdrop" *ngIf="showSettings" (click)="toggleSettings()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="sectionTitle">
+      <h2>Field Manual Settings</h2>
+      <button class="btn" (click)="toggleSettings()">Close</button>
+    </div>
+
+    <div class="form-group">
+      <label>Misogi Goal Title</label>
+      <input type="text" [(ngModel)]="settings.misogiTitle">
+    </div>
+
+    <div class="form-group">
+      <label>Misogi Description</label>
+      <textarea rows="3" [(ngModel)]="settings.misogiDesc"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Misogi Date</label>
+      <input type="date" [(ngModel)]="settings.misogiDate">
+    </div>
+
+    <div class="twoCol">
+      <div class="form-group">
+        <label>Current Weight (lbs)</label>
+        <input type="number" [(ngModel)]="currentWeight">
+      </div>
+      <div class="form-group">
+        <label>Goal Weight (lbs)</label>
+        <input type="number" [(ngModel)]="settings.goalWeight">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="form-group">
+        <label>Weekly Review Day</label>
+        <select [(ngModel)]="settings.weeklyReviewDay"
+          style="width:100%; padding:10px; background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:4px;">
+          <option [ngValue]="0">Sunday</option>
+          <option [ngValue]="1">Monday</option>
+          <option [ngValue]="2">Tuesday</option>
+          <option [ngValue]="3">Wednesday</option>
+          <option [ngValue]="4">Thursday</option>
+          <option [ngValue]="5">Friday</option>
+          <option [ngValue]="6">Saturday</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+      <button class="btn" style="background:var(--accent); color:white; border:none;" (click)="saveSettings()">Save
+        Configuration</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY LOG MODAL -->
+<div class="modal-backdrop" *ngIf="showDailyLog">
+  <div class="ops-modal-content">
+    <div class="ops-header">
+      <div>
+        <div class="tag">DAILY LOG</div>
+        <h2>{{ today | date:'EEEE, MMM d' }}</h2>
+      </div>
+      <button class="ops-cancel-btn" (click)="closeDailyLog()">✕</button>
+    </div>
+
+    <div class="ops-grid">
+      <!-- COL 1: OUTCOME & FACTS -->
+      <div class="ops-col">
+        <h3>Outcome</h3>
+        <div class="outcome-selector" style="pointer-events:none; opacity:1;">
+          <div class="outcome-option" [class.selected]="todayLog.status === 'PERFECT'"
+            [class.perfect]="todayLog.status === 'PERFECT'">Perfect</div>
+          <div class="outcome-option" [class.selected]="todayLog.status === 'PARTIAL'"
+            [class.partial]="todayLog.status === 'PARTIAL'">Partial</div>
+          <div class="outcome-option" [class.selected]="todayLog.status === 'MISSED'"
+            [class.missed]="todayLog.status === 'MISSED'">Missed</div>
+        </div>
+
+        <h3>Dailies</h3>
+
+        <!-- WEIGHT INPUT -->
+        <div *ngIf="isWeighInToday"
+          style="margin-bottom:20px; border-bottom:1px solid var(--line); padding-bottom:16px;">
+          <h3 style="color:var(--warn); margin-top:0;">Weekly Weigh-In</h3>
+          <div class="form-group" style="margin-bottom:0;">
+            <input type="number" [(ngModel)]="todayLog.facts.weight" placeholder="Enter lbs"
+              style="background:black; border:1px solid var(--line); color:white; padding:8px; border-radius:8px; width:100%;">
+          </div>
+        </div>
+
+        <div class="toggle-item" [class.selected]="todayLog.facts.deepWork" (click)="toggleLogFact('deepWork')">
+          <div class="toggle-box"></div> <span>Deep Work (2h)</span>
+        </div>
+        <div class="toggle-item" [class.selected]="todayLog.facts.steps" (click)="toggleLogFact('steps')">
+          <div class="toggle-box"></div> <span>10k Steps</span>
+        </div>
+        <div class="toggle-item" [class.selected]="todayLog.facts.lift" (click)="toggleLogFact('lift')">
+          <div class="toggle-box"></div> <span>Lift / Gym</span>
+        </div>
+        <div class="toggle-item" [class.selected]="todayLog.facts.post" (click)="toggleLogFact('post')">
+          <div class="toggle-box"></div> <span>Proof Post</span>
+        </div>
+        <div class="toggle-item" [class.selected]="todayLog.facts.noAlcohol" (click)="toggleLogFact('noAlcohol')">
+          <div class="toggle-box"></div> <span>No Alcohol</span>
+        </div>
+      </div>
+
+      <!-- COL 2: NOTES -->
+      <div class="ops-col">
+        <h3>Daily Brief</h3>
+        <label style="font-size:11px; color:#666; display:block; margin-bottom:8px">What went well. What didn't. 140
+          char
+          max.</label>
+        <textarea class="ops-input" rows="5" maxlength="140" [(ngModel)]="todayLog.notes"
+          placeholder="10k steps done. Lift skipped. No alcohol."></textarea>
+      </div>
+
+      <!-- COL 3: TOMORROW -->
+      <!-- COL 3: TOMORROW -->
+      <div class="ops-col">
+        <h3>Plan For Tomorrow ({{ todayLog.tomorrow.dayType }})</h3>
+
+        <div style="font-size:13px; color:var(--text); line-height:1.6; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:4px 0;">
+            <span>Deep Work (2h)</span> <strong style="color:var(--accent2)">REQ</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:4px 0;">
+            <span>10k Steps</span> <strong style="color:var(--accent2)">REQ</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:4px 0;">
+            <span>Social Post</span> <strong style="color:var(--accent2)">REQ</strong>
+          </div>
+          <div *ngIf="todayLog.tomorrow.dayType === 'EAT'"
+            style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:4px 0;">
+            <span>Lift Heavy</span> <strong style="color:var(--accent2)">REQ</strong>
+          </div>
+          <div *ngIf="todayLog.tomorrow.dayType === 'FAST'"
+            style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:4px 0;">
+            <span>Zero Output</span> <span style="color:var(--muted)">N/A</span>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label style="font-size:11px; color:#666; display:block; margin-bottom:8px">Tomorrow's Plan. 140 char
+            max.</label>
+          <textarea class="ops-input" rows="3" maxlength="140" [(ngModel)]="todayLog.tomorrow.notes"
+            placeholder="Fast day. Walk after dinner. Marketing outline."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="ops-btn-row">
+      <button class="ops-cancel-btn" (click)="closeDailyLog()">Cancel</button>
+      <button class="ops-save-btn" (click)="saveDailyLog()">Complete Day</button>
+    </div>
+  </div>
+</div>
+
+<!-- WEEKLY OPS REVIEW MODAL -->
+<!-- WEEKLY OPS REVIEW MODAL -->
+<div class="modal-backdrop" *ngIf="showWeeklyReview">
+  <div class="ops-modal-content">
+    <div class="ops-header">
+      <div>
+        <div class="tag">WEEKLY DEBRIEF</div>
+        <h2>Debrief</h2>
+      </div>
+      <button class="ops-cancel-btn" (click)="closeWeeklyReview()">✕</button>
+    </div>
+
+    <!-- RETROSPECTIVE GRID -->
+    <div class="ops-grid" style="grid-template-columns: 1fr 1fr;">
+      <!-- COL 1: REVIEW -->
+      <div class="ops-col">
+        <h3>Retrospective</h3>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:11px; color:#666; display:block; margin-bottom:8px">WHAT WENT WELL?</label>
+          <textarea class="ops-input" rows="4" [(ngModel)]="currentWeeklyReview.wentWell"
+            placeholder="Consistent sleep schedule. Hit all lifts."></textarea>
+        </div>
+
+        <div>
+          <label style="font-size:11px; color:#666; display:block; margin-bottom:8px">WHAT DIDN'T GO WELL?</label>
+          <textarea class="ops-input" rows="4" [(ngModel)]="currentWeeklyReview.didntGoWell"
+            placeholder="Missed protein target twice. Too much phone time at night."></textarea>
+        </div>
+      </div>
+
+      <!-- COL 2: PLANNING -->
+      <div class="ops-col">
+        <h3>Looking Forward</h3>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:11px; color:#666; display:block; margin-bottom:8px">NEXT WEEK'S GOALS</label>
+          <textarea class="ops-input" rows="4" [(ngModel)]="currentWeeklyReview.nextWeekGoals"
+            placeholder="1. No phone after 9pm. 2. Prep lunches Sunday."></textarea>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.05); padding:12px; border-radius:8px; border:1px solid var(--line);">
+          <h3 style="margin-bottom:8px; color:var(--accent2);">Last Week's Goals</h3>
+          <div style="white-space: pre-wrap; font-size:13px; color:var(--text); line-height:1.5;">{{
+            currentWeeklyReview.lastWeekGrade || 'No goals set last week.' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ops-btn-row">
+      <button class="ops-cancel-btn" (click)="closeWeeklyReview()">Cancel</button>
+      <button class="ops-save-btn" (click)="saveWeeklyReview()">COMPLETE DEBRIEF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MONTHLY OPS REVIEW MODAL -->
+<div class="modal-backdrop" *ngIf="showMonthlyReview">
+  <div class="ops-modal-content">
+    <div class="ops-header">
+      <div>
+        <div class="tag">MONTHLY DEBRIEF</div>
+        <h2>Debrief</h2>
+      </div>
+      <button class="ops-cancel-btn" (click)="closeMonthlyReview()">✕</button>
+    </div>
+
+    <div class="ops-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="ops-col">
+        <h3>Retrospective</h3>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:11px; color:#666; display:block; margin-bottom:8px">WHAT WENT WELL?</label>
+          <textarea class="ops-input" rows="4" [(ngModel)]="currentMonthlyReview.wentWell"
+            placeholder="Consistent training. Strong progress on key project."></textarea>
+        </div>
+
+        <div>
+          <label style="font-size:11px; color:#666; display:block; margin-bottom:8px">WHAT DIDN'T GO WELL?</label>
+          <textarea class="ops-input" rows="4" [(ngModel)]="currentMonthlyReview.didntGoWell"
+            placeholder="Sleep drifted on weekends. Nutrition slipped twice."></textarea>
+        </div>
+      </div>
+
+      <div class="ops-col">
+        <h3>Looking Forward</h3>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:11px; color:#666; display:block; margin-bottom:8px">NEXT MONTH'S GOALS</label>
+          <textarea class="ops-input" rows="4" [(ngModel)]="currentMonthlyReview.nextMonthGoals"
+            placeholder="1. Lock 9pm shutdown. 2. Ship feature X."></textarea>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.05); padding:12px; border-radius:8px; border:1px solid var(--line);">
+          <h3 style="margin-bottom:8px; color:var(--accent2);">Last Month's Goals</h3>
+          <div style="white-space: pre-wrap; font-size:13px; color:var(--text); line-height:1.5;">{{
+            currentMonthlyReview.lastMonthGrade || 'No goals set last month.' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ops-btn-row">
+      <button class="ops-cancel-btn" (click)="closeMonthlyReview()">Cancel</button>
+      <button class="ops-save-btn" (click)="saveMonthlyReview()">COMPLETE DEBRIEF</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div class="brand-title">
+        <h1>Maximus Potentia</h1>
+        <a class="help-link" routerLink="/explainer" aria-label="MP System explainer">?</a>
+      </div>
+    </div>
+
+
+
+    <nav aria-label="Sections" *ngIf="setupComplete">
+      <a href="#day">Daily</a>
+      <a href="#focus">Focus</a>
+      <a href="#pillars">Pillars</a>
+      <a href="#calendar">Calendar</a>
+      <a href="#history">Logs</a>
+      <a (click)="toggleSettings()" style="cursor:pointer; color:var(--text)">⚙ Settings</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <ng-container *ngIf="setupComplete">
+  <!-- Hero / Today Status -->
+  <section class="hero" id="day">
+    <div class="card pad" style="display:grid; grid-template-columns: 100px 1fr; align-items:center;">
+
+      <!-- MEGA FIRE STREAK -->
+      <div class="mega-streak-container">
+        <div class="flame-ring" [class.active]="streak > 0">
+          <div style="text-align:center">
+            <div class="streak-count" [style.color]="streak > 0 ? '#fb923c' : '#333'">{{ streak }}</div>
+            <div class="streak-label">Days</div>
+          </div>
+        </div>
+
+        <!-- LEVEL INFO MOVED HERE -->
+        <div style="text-align:center; margin-top:20px;">
+          <div style="font-size:10px; color:var(--muted); letter-spacing:1px; text-transform:uppercase;">Current Rank
+          </div>
+          <div style="font-size:18px; font-weight:800; color:var(--accent2); margin:4px 0;">{{ userLevel }}</div>
+          <div style="font-size:10px; color:var(--muted);">{{ nextLevelInfo }}</div>
+        </div>
+      </div>
+
+      <div style="padding-left:20px; border-left:1px solid var(--line);">
+        <div class="kicker">
+          <span class="dot" [style.background]="isPerfectDay(todayState, today) ? 'var(--good)' : ''"></span>
+          <span>Today: <strong>{{ today | date:'EEEE, MMM d' }}</strong></span>
+          <span *ngIf="isPerfectDay(todayState, today)" style="color:var(--good); font-weight:700">PERFECT DAY
+            LOCKED</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+          <div>
+            <h2 class="title" *ngIf="dayType === 'FAST'">Fast Day.</h2>
+            <h2 class="title" *ngIf="dayType === 'EAT'">Eat Day.</h2>
+            <p class="subtitle" *ngIf="dayType === 'FAST'">Water + Electrolytes + 1 Celsius. <br>Productivity is the
+              distraction from hunger.</p>
+            <p class="subtitle" *ngIf="dayType === 'EAT'">Protein first. Vegetables. Satiety. <br>Training day targets.
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-top:20px; text-align:right; display:flex; gap:12px; justify-content:flex-end;">
+          <!-- WEEKLY REVIEW BUTTON (Review Day Only) -->
+          <button *ngIf="isReviewDay || !hasWeeklyReviewThisWeek" class="btn"
+            style="background:var(--accent2); color:black; border:none; padding:20px; font-weight:800;"
+            (click)="openWeeklyReview()">
+            WEEKLY DEBRIEF ⚠️
+          </button>
+
+          <button *ngIf="isMonthlyReviewDay || !hasMonthlyReviewThisMonth" class="btn"
+            style="background:var(--accent2); color:black; border:none; padding:20px; font-weight:800;"
+            (click)="openMonthlyReview()">
+            MONTHLY DEBRIEF ⚠️
+          </button>
+
+          <button class="btn" [style.background]="isTodayLogged ? 'rgba(16, 185, 129, 0.1)' : 'rgba(255,255,255,0.1)'"
+            [style.border-color]="isTodayLogged ? 'var(--good)' : 'var(--line)'"
+            style="padding:20px; display:flex; gap:12px; align-items:center; flex-grow:1;" (click)="openDailyLog()">
+            <span>DAILY LOG</span>
+            <span style="font-size:16px;">{{ isTodayLogged ? '✅' : '⚠️' }}</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="rightStack">
+      <div class="card pad">
+        <div class="sectionTitle">
+          <h2>Current Status</h2>
+          <button class="icon-btn" (click)="toggleSettings()" title="Edit Weight">✎</button>
+        </div>
+        <div class="statgrid">
+          <div class="stat">
+            <div class="num">{{ currentWeight }}</div>
+            <div class="lab">lbs current</div>
+          </div>
+          <div class="stat">
+            <div class="num">{{ settings.goalWeight }}</div>
+            <div class="lab">lbs goal</div>
+          </div>
+          <div class="stat">
+            <div class="num">{{ daysUntilMisogi }}</div>
+            <div class="lab">days to Misogi</div>
+          </div>
+        </div>
+
+
+      </div>
+
+      <!-- Misogi Teaser -->
+      <div class="card pad"
+        style="background: radial-gradient(circle at 50% 50%, rgba(139,92,246,0.15), transparent 70%); border-color: var(--accent);">
+        <div class="sectionTitle" id="misogi">
+          <h2 style="color:var(--accent2)">The Misogi</h2>
+          <button class="icon-btn" (click)="toggleSettings()">✎</button>
+        </div>
+        <div style="text-align:center; padding: 10px 0;">
+          <h3 style="font-size:18px; text-transform:uppercase; margin:0 0 5px; letter-spacing:1px">{{
+            settings.misogiTitle }}</h3>
+          <p style="font-size:13px; color:var(--muted)">{{ settings.misogiDesc }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAILY + WEEKLY FOCUS -->
+  <section class="grid" id="focus">
+    <article class="card pad span4">
+      <div class="sectionTitle">
+        <h2>Daily Goals</h2>
+        <div class="hint">Next 7 days</div>
+      </div>
+
+      <div class="goal-list" *ngIf="upcomingDailyGoals.length; else noDailyGoals">
+        <div class="goal-item" *ngFor="let item of upcomingDailyGoals">
+          <div class="goal-date">{{ item.date | date:'EEE, MMM d' }}</div>
+          <div class="goal-notes">{{ item.notes }}</div>
+        </div>
+      </div>
+
+      <ng-template #noDailyGoals>
+        <div class="goal-empty">No daily goals logged yet.</div>
+      </ng-template>
+    </article>
+
+    <article class="card pad span4">
+      <div class="sectionTitle">
+        <h2>Weekly Debrief</h2>
+        <div class="hint" *ngIf="currentWeekReview">
+          {{ currentWeekReview.start | date:'MMM d' }} - {{ currentWeekReview.end | date:'MMM d' }}
+        </div>
+      </div>
+
+      <div *ngIf="currentWeekReview; else noWeeklyReview">
+        <div class="weekly-block" *ngIf="currentWeekReview.review.wentWell">
+          <div class="weekly-label good">Went Well</div>
+          <div class="weekly-text">{{ currentWeekReview.review.wentWell }}</div>
+        </div>
+
+        <div class="weekly-block" *ngIf="currentWeekReview.review.didntGoWell">
+          <div class="weekly-label bad">Didn't Go Well</div>
+          <div class="weekly-text">{{ currentWeekReview.review.didntGoWell }}</div>
+        </div>
+
+        <div class="weekly-block" *ngIf="currentWeekReview.review.nextWeekGoals">
+          <div class="weekly-label accent">Weekly Goals</div>
+          <div class="weekly-text">{{ currentWeekReview.review.nextWeekGoals }}</div>
+        </div>
+      </div>
+
+      <ng-template #noWeeklyReview>
+        <div class="goal-empty">No weekly debrief for this week yet.</div>
+      </ng-template>
+    </article>
+
+    <article class="card pad span4" id="monthly">
+      <div class="sectionTitle">
+        <h2>Monthly Debrief</h2>
+        <div class="hint" *ngIf="currentMonthReview">
+          {{ currentMonthReview.start | date:'MMMM y' }}
+        </div>
+      </div>
+
+      <div *ngIf="currentMonthReview; else noMonthlyReview">
+        <div class="weekly-block" *ngIf="currentMonthReview.review.wentWell">
+          <div class="weekly-label good">Went Well</div>
+          <div class="weekly-text">{{ currentMonthReview.review.wentWell }}</div>
+        </div>
+
+        <div class="weekly-block" *ngIf="currentMonthReview.review.didntGoWell">
+          <div class="weekly-label bad">Didn't Go Well</div>
+          <div class="weekly-text">{{ currentMonthReview.review.didntGoWell }}</div>
+        </div>
+
+        <div class="weekly-block" *ngIf="currentMonthReview.review.nextMonthGoals">
+          <div class="weekly-label accent">Monthly Goals</div>
+          <div class="weekly-text">{{ currentMonthReview.review.nextMonthGoals }}</div>
+        </div>
+      </div>
+
+      <ng-template #noMonthlyReview>
+        <div class="goal-empty">No monthly debrief for this month yet.</div>
+      </ng-template>
+    </article>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="grid" id="pillars">
+    <div class="sectionTitle span12">
+      <h2>Daily Pillars</h2>
+      <button class="icon-btn" (click)="togglePillarsEdit()">
+        {{ pillarsEdit ? 'Done' : 'Edit' }}
+      </button>
+    </div>
+
+    <article class="card pad span4">
+      <div class="sectionTitle">
+        <h2>Financial</h2>
+      </div>
+
+      <div class="pillars-add" *ngIf="pillarsEdit">
+        <input type="text" [(ngModel)]="pillarDrafts.financial" placeholder="Add item">
+        <button class="pillars-add-btn" (click)="addPillar('financial')">+</button>
+      </div>
+
+      <div class="pillars-list" *ngIf="pillars.financial.length; else noFinancial">
+        <div class="pillars-item" *ngFor="let item of pillars.financial; let i = index">
+          <span>{{ item }}</span>
+          <button class="pillars-trash" *ngIf="pillarsEdit" (click)="removePillar('financial', i)">🗑</button>
+        </div>
+      </div>
+
+      <ng-template #noFinancial>
+        <div class="pillars-empty">No financial items yet.</div>
+      </ng-template>
+    </article>
+
+    <article class="card pad span4">
+      <div class="sectionTitle">
+        <h2>Physical</h2>
+      </div>
+
+      <div class="pillars-add" *ngIf="pillarsEdit">
+        <input type="text" [(ngModel)]="pillarDrafts.physical" placeholder="Add item">
+        <button class="pillars-add-btn" (click)="addPillar('physical')">+</button>
+      </div>
+
+      <div class="pillars-list" *ngIf="pillars.physical.length; else noPhysical">
+        <div class="pillars-item" *ngFor="let item of pillars.physical; let i = index">
+          <span>{{ item }}</span>
+          <button class="pillars-trash" *ngIf="pillarsEdit" (click)="removePillar('physical', i)">🗑</button>
+        </div>
+      </div>
+
+      <ng-template #noPhysical>
+        <div class="pillars-empty">No physical items yet.</div>
+      </ng-template>
+    </article>
+
+    <article class="card pad span4">
+      <div class="sectionTitle">
+        <h2>Spiritual</h2>
+      </div>
+
+      <div class="pillars-add" *ngIf="pillarsEdit">
+        <input type="text" [(ngModel)]="pillarDrafts.spiritual" placeholder="Add item">
+        <button class="pillars-add-btn" (click)="addPillar('spiritual')">+</button>
+      </div>
+
+      <div class="pillars-list" *ngIf="pillars.spiritual.length; else noSpiritual">
+        <div class="pillars-item" *ngFor="let item of pillars.spiritual; let i = index">
+          <span>{{ item }}</span>
+          <button class="pillars-trash" *ngIf="pillarsEdit" (click)="removePillar('spiritual', i)">🗑</button>
+        </div>
+      </div>
+
+      <ng-template #noSpiritual>
+        <div class="pillars-empty">No spiritual items yet.</div>
+      </ng-template>
+    </article>
+  </section>
+
+  <!-- CALENDAR VIEW -->
+  <section class="grid" id="calendar">
+    <article class="card pad span12">
+      <div class="calendar-header">
+        <div class="sectionTitle" style="margin:0">
+          <h2>Calendar</h2>
+          <div class="hint">{{ currentMonth | date:'MMMM yyyy' }}</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="calendar-nav-btn" (click)="changeMonth(-1)">←</button>
+          <button class="calendar-nav-btn" (click)="changeMonth(1)">→</button>
+        </div>
+      </div>
+
+      <div class="calendar-grid">
+        <!-- Headers -->
+        <div class="day-head" *ngFor="let d of weekDays">{{ d }}</div>
+
+        <!-- Cells -->
+        <div class="day-cell" *ngFor="let day of calendarDays" [class.out-month]="!day.inMonth"
+          [class.today]="day.isToday" [class.perfect]="day.isPerfect">
+
+          <div style="display:flex; justify-content:space-between;">
+            <span class="day-num">{{ day.date | date:'d' }}</span>
+            <div class="day-type" [ngClass]="day.dayType.toLowerCase()">{{ day.dayType }}</div>
+          </div>
+
+          <div *ngIf="day.isMisogi" class="misogi-marker">MISOGI</div>
+          <div *ngIf="day.isWeighInDay && !day.isMisogi" style="font-size:9px; color:var(--warn); margin-top:2px;">
+            WEIGH-IN</div>
+
+          <!-- SPECIFIC STATUS ICONS -->
+          <div class="status-row" *ngIf="day.state && (day.isPast || day.isToday)">
+            <span class="status-icon" [class.done]="day.state.deepWork" title="Deep Work">⚡️</span>
+            <span class="status-icon" [class.done]="day.state.lift" title="Lift" *ngIf="day.dayType === 'EAT'">💪</span>
+            <span class="status-icon" [class.done]="day.state.steps" title="Steps">👣</span>
+            <span class="status-icon" [class.done]="day.state.post" title="Post">📸</span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- HISTORY LIST -->
+  <section class="grid" id="history">
+    <article class="card pad span12">
+      <div class="sectionTitle">
+        <h2>Operations Log</h2>
+      </div>
+
+      <div class="log-list">
+        <ng-container *ngFor="let item of recentHistory">
+          <!-- DAILY LOG CARD -->
+          <div class="log-card" *ngIf="item.type === 'LOG'">
+            <div class="log-header">
+              <div class="log-date">{{ item.date | date:'EEEE, MMM d' }}</div>
+              <div class="log-status-badge" [ngClass]="item.data.status">{{ item.data.status }}</div>
+            </div>
+
+            <div class="log-stat-row">
+              <div class="log-stat" [class.done]="item.data.facts.deepWork">
+                <span style="font-size:14px">{{ item.data.facts.deepWork ? '⚡️' : '⚪️' }}</span> Deep Work
+              </div>
+              <div class="log-stat" [class.done]="item.data.facts.steps">
+                <span style="font-size:14px">{{ item.data.facts.steps ? '👣' : '⚪️' }}</span> Steps
+              </div>
+              <div class="log-stat" [class.done]="item.data.facts.post">
+                <span style="font-size:14px">{{ item.data.facts.post ? '📸' : '⚪️' }}</span> Post
+              </div>
+            </div>
+
+            <div *ngIf="item.data.notes" class="log-note" style="margin-top:12px;">
+              <div style="font-size:10px; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Daily Brief
+              </div>
+              {{ item.data.notes }}
+            </div>
+
+            <div *ngIf="item.data.tomorrow && item.data.tomorrow.notes" class="log-note"
+              style="margin-top:12px; border-color:var(--accent2);">
+              <div style="font-size:10px; color:var(--accent2); margin-bottom:4px; text-transform:uppercase;">Tomorrow's
+                Plan</div>
+              {{ item.data.tomorrow.notes }}
+            </div>
+          </div>
+
+          <!-- WEEKLY REVIEW CARD -->
+          <div class="log-card" *ngIf="item.type === 'REVIEW'"
+            style="border-color:var(--accent); background:rgba(34, 211, 238, 0.05);">
+            <div class="log-header">
+              <div class="log-date" style="color:var(--accent2);">{{ item.date | date:'MMMM d, y' }}</div>
+              <div class="log-status-badge" style="background:var(--accent2); color:black;">WEEKLY</div>
+            </div>
+
+            <div style="margin-top:12px; display:grid; gap:12px;">
+              <div *ngIf="item.data.wentWell">
+                <div
+                  style="font-size:10px; color:var(--good); margin-bottom:4px; text-transform:uppercase; font-weight:700;">
+                  Went Well</div>
+                <div style="font-size:13px; color:var(--text); white-space:pre-wrap;">{{ item.data.wentWell }}</div>
+              </div>
+              <div *ngIf="item.data.didntGoWell">
+                <div
+                  style="font-size:10px; color:var(--bad); margin-bottom:4px; text-transform:uppercase; font-weight:700;">
+                  Didn't Go Well</div>
+                <div style="font-size:13px; color:var(--text); white-space:pre-wrap;">{{ item.data.didntGoWell }}</div>
+              </div>
+              <div *ngIf="item.data.nextWeekGoals"
+                style="border-top:1px solid rgba(255,255,255,0.1); padding-top:12px;">
+                <div
+                  style="font-size:10px; color:var(--accent2); margin-bottom:4px; text-transform:uppercase; font-weight:700;">
+                  Next Week's Goals</div>
+                <div style="font-size:13px; color:var(--text); white-space:pre-wrap;">{{ item.data.nextWeekGoals }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MONTHLY REVIEW CARD -->
+          <div class="log-card" *ngIf="item.type === 'MONTHLY_REVIEW'"
+            style="border-color:var(--accent); background:rgba(34, 211, 238, 0.05);">
+            <div class="log-header">
+              <div class="log-date" style="color:var(--accent2);">{{ item.date | date:'MMMM y' }}</div>
+              <div class="log-status-badge" style="background:var(--accent2); color:black;">MONTHLY</div>
+            </div>
+
+            <div style="margin-top:12px; display:grid; gap:12px;">
+              <div *ngIf="item.data.wentWell">
+                <div
+                  style="font-size:10px; color:var(--good); margin-bottom:4px; text-transform:uppercase; font-weight:700;">
+                  Went Well</div>
+                <div style="font-size:13px; color:var(--text); white-space:pre-wrap;">{{ item.data.wentWell }}</div>
+              </div>
+              <div *ngIf="item.data.didntGoWell">
+                <div
+                  style="font-size:10px; color:var(--bad); margin-bottom:4px; text-transform:uppercase; font-weight:700;">
+                  Didn't Go Well</div>
+                <div style="font-size:13px; color:var(--text); white-space:pre-wrap;">{{ item.data.didntGoWell }}</div>
+              </div>
+              <div *ngIf="item.data.nextMonthGoals"
+                style="border-top:1px solid rgba(255,255,255,0.1); padding-top:12px;">
+                <div
+                  style="font-size:10px; color:var(--accent2); margin-bottom:4px; text-transform:uppercase; font-weight:700;">
+                  Monthly Goals</div>
+                <div style="font-size:13px; color:var(--text); white-space:pre-wrap;">{{ item.data.nextMonthGoals }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <div *ngIf="recentHistory.length === 0" style="text-align:center; padding:40px; color:var(--muted)">
+          No logs recorded yet. Start today.
+        </div>
+      </div>
+    </article>
+  </section>
+  </ng-container>
+</main>
