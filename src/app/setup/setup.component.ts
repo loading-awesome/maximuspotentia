@@ -7,6 +7,7 @@ interface UserSettings {
   misogiTitle: string;
   misogiDesc: string;
   misogiDate: string; // ISO Date string
+  weightMode: 'LOSS' | 'MAINTAIN' | 'GAIN';
   startWeight: number;
   goalWeight: number;
   weeklyReviewDay: number; // 0=Sun, 1=Mon, etc.
@@ -24,6 +25,7 @@ export class SetupComponent implements OnInit {
     misogiTitle: 'Grand Canyon Rim-to-Rim',
     misogiDesc: 'The ultimate endurance test. 24 miles. 5000ft elevation gain. One day.',
     misogiDate: new Date(new Date().getFullYear(), 9, 25).toISOString(),
+    weightMode: 'LOSS',
     startWeight: 0,
     goalWeight: 0,
     weeklyReviewDay: 0
@@ -33,7 +35,12 @@ export class SetupComponent implements OnInit {
 
   ngOnInit() {
     const storedSettings = localStorage.getItem('mp_settings');
-    if (storedSettings) this.settings = JSON.parse(storedSettings);
+    if (storedSettings) {
+      this.settings = JSON.parse(storedSettings);
+    }
+    if (!this.settings.weightMode) {
+      this.settings.weightMode = 'LOSS';
+    }
 
     const storedSetup = localStorage.getItem('mp_setup_complete');
     if (storedSetup === 'true') {

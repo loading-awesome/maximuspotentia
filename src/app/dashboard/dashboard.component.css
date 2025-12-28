@@ -646,12 +646,16 @@ textarea.ops-input {
 
 /* Icons for Calendar */
 .status-icon {
-    font-size: 10px;
-    opacity: 0.4;
+    position: relative;
+    font-size: 12px;
+    opacity: 1;
+    filter: saturate(1.5) drop-shadow(0 0 4px rgba(251, 191, 36, 0.4));
+    transition: transform 0.2s, filter 0.2s;
 }
 
 .status-icon.done {
     opacity: 1;
+    filter: saturate(1.7) drop-shadow(0 0 6px rgba(56, 189, 248, 0.5));
 }
 
 .status-row {
@@ -659,6 +663,35 @@ textarea.ops-input {
     gap: 4px;
     margin-top: auto;
     justify-content: flex-end;
+}
+
+.day-cell:hover .status-icon {
+    transform: translateY(-1px) scale(1.08);
+    filter: saturate(2) drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+}
+
+.status-tooltip {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    transform: translateY(-6px);
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    font-size: 9px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.status-icon:hover .status-tooltip {
+    opacity: 1;
+    transform: translateY(-10px);
 }
 
 /* Level Progress */

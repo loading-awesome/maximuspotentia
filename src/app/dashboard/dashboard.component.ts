@@ -88,6 +88,7 @@ interface UserSettings {
   misogiTitle: string;
   misogiDesc: string;
   misogiDate: string; // ISO Date string
+  weightMode: 'LOSS' | 'MAINTAIN' | 'GAIN';
   startWeight: number;
   goalWeight: number;
   weeklyReviewDay: number; // 0=Sun, 1=Mon, etc.
@@ -139,6 +140,7 @@ export class DashboardComponent implements OnInit {
     misogiTitle: "Grand Canyon Rim-to-Rim",
     misogiDesc: "The ultimate endurance test. 24 miles. 5000ft elevation gain. One day.",
     misogiDate: new Date(new Date().getFullYear(), 9, 25).toISOString(),
+    weightMode: 'LOSS',
     startWeight: 0,
     goalWeight: 0,
     weeklyReviewDay: 0 // Default Sunday
@@ -204,7 +206,7 @@ export class DashboardComponent implements OnInit {
   }
 
   get isWeighInToday(): boolean {
-    return this.today.getDay() === 0;
+    return this.showWeightTracking && this.today.getDay() === 0;
   }
 
   get isReviewDay(): boolean {
@@ -216,6 +218,9 @@ export class DashboardComponent implements OnInit {
     return this.today.getTime() === lastDay.getTime();
   }
 
+  get showWeightTracking(): boolean {
+    return this.settings.weightMode !== 'MAINTAIN';
+  }
   get hasWeeklyReviewThisWeek(): boolean {
     // Logic: Find the most recent "Review Day" and check if it has a review
     const d = new Date(this.today);
@@ -352,6 +357,7 @@ export class DashboardComponent implements OnInit {
 
   get currentWeekReview(): WeeklyReviewWindow | null {
     const reviewDate = this.getReviewDateFor(this.today);
+    reviewDate.setDate(reviewDate.getDate() - 7);
     const review = this.getReviewForDate(reviewDate);
     if (!review) return null;
 
@@ -411,7 +417,7 @@ export class DashboardComponent implements OnInit {
     this.updateLogStatus();
 
     // Handle Weight Update from Log
-    if (this.todayLog.facts.weight) {
+    if (this.showWeightTracking && this.todayLog.facts.weight) {
       this.currentWeight = this.todayLog.facts.weight;
       this.weightLog[key] = this.currentWeight;
       localStorage.setItem('mp_weight', JSON.stringify(this.weightLog));
@@ -582,9 +588,11 @@ export class DashboardComponent implements OnInit {
   saveSettings() {
     localStorage.setItem('mp_settings', JSON.stringify(this.settings));
     // Save current weight if changed for today
-    const key = this.getDateKey(this.today);
-    this.weightLog[key] = this.currentWeight; // Simple latest tracking
-    localStorage.setItem('mp_weight', JSON.stringify(this.weightLog));
+    if (this.showWeightTracking) {
+      const key = this.getDateKey(this.today);
+      this.weightLog[key] = this.currentWeight; // Simple latest tracking
+      localStorage.setItem('mp_weight', JSON.stringify(this.weightLog));
+    }
 
     this.showSettings = false;
     this.generateCalendar(); // Refresh dates
@@ -626,7 +634,7 @@ export class DashboardComponent implements OnInit {
     if (dayType === 'EAT' && !state.lift) return false;
 
     // Weigh In on Sundays
-    if (day === 0 && !state.weighIn) return false;
+    if (this.showWeightTracking && day === 0 && !state.weighIn) return false;
 
     return true;
   }
@@ -670,6 +678,9 @@ export class DashboardComponent implements OnInit {
     // Settings
     const storedSettings = localStorage.getItem('mp_settings');
     if (storedSettings) this.settings = JSON.parse(storedSettings);
+    if (!this.settings.weightMode) {
+      this.settings.weightMode = 'LOSS';
+    }
 
     const storedSetup = localStorage.getItem('mp_setup_complete');
     if (storedSetup) {
@@ -857,7 +868,7 @@ export class DashboardComponent implements OnInit {
       inMonth,
       state: state,
       log,
-      isWeighInDay: localDate.getDay() === 0,
+      isWeighInDay: this.showWeightTracking && localDate.getDay() === 0,
       isMisogi,
       isPerfect
     };

@@ -25,6 +25,18 @@
 
     <div class="twoCol">
       <div class="form-group">
+        <label>Weight Mode</label>
+        <select [(ngModel)]="settings.weightMode"
+          style="width:100%; padding:10px; background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:4px;">
+          <option [ngValue]="'LOSS'">Weight loss</option>
+          <option [ngValue]="'MAINTAIN'">Weight maintenance</option>
+          <option [ngValue]="'GAIN'">Weight gain</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="twoCol" *ngIf="showWeightTracking">
+      <div class="form-group">
         <label>Current Weight (lbs)</label>
         <input type="number" [(ngModel)]="currentWeight">
       </div>
@@ -287,6 +299,8 @@
       <a [routerLink]="['/']" fragment="pillars">Pillars</a>
       <a [routerLink]="['/']" fragment="calendar">Calendar</a>
       <a [routerLink]="['/']" fragment="history">Logs</a>
+      <span class="nav-sep" aria-hidden="true">|</span>
+      <a routerLink="/five-year">5-Year Plan</a>
       <a (click)="toggleSettings()" style="cursor:pointer; color:var(--text)">⚙ Settings</a>
     </nav>
   </div>
@@ -337,13 +351,13 @@
 
         <div style="margin-top:20px; text-align:right; display:flex; gap:12px; justify-content:flex-end;">
           <!-- WEEKLY REVIEW BUTTON (Review Day Only) -->
-          <button *ngIf="isReviewDay || !hasWeeklyReviewThisWeek" class="btn"
+          <button *ngIf="!hasWeeklyReviewThisWeek" class="btn"
             style="background:var(--accent2); color:black; border:none; padding:20px; font-weight:800;"
             (click)="openWeeklyReview()">
             WEEKLY DEBRIEF ⚠️
           </button>
 
-          <button *ngIf="isMonthlyReviewDay || !hasMonthlyReviewThisMonth" class="btn"
+          <button *ngIf="!hasMonthlyReviewThisMonth" class="btn"
             style="background:var(--accent2); color:black; border:none; padding:20px; font-weight:800;"
             (click)="openMonthlyReview()">
             MONTHLY DEBRIEF ⚠️
@@ -365,14 +379,14 @@
       <div class="card pad">
         <div class="sectionTitle">
           <h2>Current Status</h2>
-          <button class="icon-btn" (click)="toggleSettings()" title="Edit Weight">✎</button>
+          <button class="icon-btn" (click)="toggleSettings()" title="Edit Settings">✎</button>
         </div>
         <div class="statgrid">
-          <div class="stat">
+          <div class="stat" *ngIf="showWeightTracking">
             <div class="num">{{ currentWeight }}</div>
             <div class="lab">lbs current</div>
           </div>
-          <div class="stat">
+          <div class="stat" *ngIf="showWeightTracking">
             <div class="num">{{ settings.goalWeight }}</div>
             <div class="lab">lbs goal</div>
           </div>
@@ -591,10 +605,22 @@
 
           <!-- SPECIFIC STATUS ICONS -->
           <div class="status-row" *ngIf="day.state && (day.isPast || day.isToday)">
-            <span class="status-icon" [class.done]="day.state.deepWork" title="Deep Work">⚡️</span>
-            <span class="status-icon" [class.done]="day.state.lift" title="Lift" *ngIf="day.dayType === 'EAT'">💪</span>
-            <span class="status-icon" [class.done]="day.state.steps" title="Steps">👣</span>
-            <span class="status-icon" [class.done]="day.state.post" title="Post">📸</span>
+            <span class="status-icon" [class.done]="day.state.deepWork">
+              ⚡️
+              <span class="status-tooltip">Deep Work</span>
+            </span>
+            <span class="status-icon" [class.done]="day.state.lift" *ngIf="day.dayType === 'EAT'">
+              💪
+              <span class="status-tooltip">Lift</span>
+            </span>
+            <span class="status-icon" [class.done]="day.state.steps">
+              👣
+              <span class="status-tooltip">Steps</span>
+            </span>
+            <span class="status-icon" [class.done]="day.state.post">
+              📸
+              <span class="status-tooltip">Post</span>
+            </span>
           </div>
         </div>
       </div>

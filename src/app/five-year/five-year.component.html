@@ -1,0 +1,250 @@
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div class="brand-title">
+        <h1>Maximus Potentia</h1>
+        <a class="help-link" routerLink="/explainer" aria-label="Read the MP framework" title="Read the MP framework">?</a>
+      </div>
+    </div>
+    <nav aria-label="Strategy navigation">
+      <a routerLink="/">Dashboard</a>
+      <a routerLink="/explainer">Framework</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap plan-flow">
+  <section class="flow-intro">
+    <div class="eyebrow">Five-Year Plan Builder</div>
+    <h2>Desire is allowed. Structure is required. Balance is enforced.</h2>
+    <div class="rules">
+      <div>Write outcomes you can prove - a number, capability, or condition.</div>
+      <div>Define what "enough" means so success does not endlessly escalate.</div>
+      <div>Only reverse-engineer what you will actually review.</div>
+    </div>
+  </section>
+
+  <section class="flow-steps">
+    <button class="step" *ngIf="published; else editSteps" [class.active]="currentStep === 3"
+      (click)="backToStep(3)">Plan Details</button>
+    <ng-template #editSteps>
+      <button class="step" [class.active]="currentStep === 1" (click)="backToStep(1)">1. Create</button>
+      <button class="step" [class.active]="currentStep === 2" (click)="backToStep(2)">2. Review Pillars</button>
+      <button class="step" [class.active]="currentStep === 3" (click)="backToStep(3)">3. Reverse-Engineer</button>
+    </ng-template>
+  </section>
+
+  <section class="flow-panel" *ngIf="currentStep === 1">
+    <div class="panel-head">
+      <h3>Create the plan (LLM-assisted)</h3>
+      <p>The LLM is a planning assistant, not an oracle. It asks questions, then outputs a structured draft.</p>
+    </div>
+
+    <div class="panel-grid">
+      <div class="panel-card">
+        <div class="panel-title">Step 1: Copy the planning prompt</div>
+        <p class="panel-copy">Use this prompt in your LLM of choice. It enforces the system's structure.</p>
+        <textarea class="mono-block" rows="10" readonly>{{ llmPrompt }}</textarea>
+        <button class="ghost-btn" type="button" (click)="copyPrompt()">Copy prompt</button>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Step 2: Paste the LLM output</div>
+        <p class="panel-copy">Paste JSON only. The plan will be validated before you continue.</p>
+        <textarea class="mono-block" rows="12" [(ngModel)]="llmOutput" placeholder="Paste JSON here"></textarea>
+        <div class="panel-actions">
+          <button class="ghost-btn" type="button" (click)="loadExample()">Load example</button>
+          <button class="primary-btn" type="button" (click)="validateAndContinue()">Validate &amp; Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="validation" *ngIf="validationErrors.length">
+      <div class="validation-title">Fix these before continuing</div>
+      <div class="validation-item" *ngFor="let error of validationErrors">{{ error }}</div>
+    </div>
+  </section>
+
+  <section class="flow-panel" *ngIf="currentStep === 2">
+    <div class="panel-head">
+      <h3>Review the five pillars</h3>
+      <p>Each pillar is fixed. Adjust the anchor goals until they are precise and stable.</p>
+    </div>
+
+    <div class="pillar-grid">
+      <article class="pillar-card" *ngFor="let goal of goalList; let i = index">
+        <div class="pillar-head">
+          <div class="pillar-title">{{ goal.pillar }}</div>
+          <div class="pillar-indicators">
+            <span [class.on]="getClarity(goal).specific">Specific</span>
+            <span [class.on]="getClarity(goal).success">Success defined</span>
+            <span [class.on]="getClarity(goal).horizon">Time horizon</span>
+          </div>
+        </div>
+
+        <label>Goal title</label>
+        <input type="text" [(ngModel)]="goal.title" (ngModelChange)="markGoalEdited(goal)" [disabled]="published"
+          placeholder="Write the five-year outcome.">
+
+        <label>Description</label>
+        <textarea rows="3" [(ngModel)]="goal.description" (ngModelChange)="markGoalEdited(goal)" [disabled]="published"
+          placeholder="1-2 sentences. Facts only."></textarea>
+
+        <label>Definition of success</label>
+        <textarea rows="2" [(ngModel)]="goal.success" (ngModelChange)="markGoalEdited(goal)" [disabled]="published"
+          placeholder="Success looks like..."></textarea>
+
+        <label>End date</label>
+        <input type="date" [(ngModel)]="goal.horizon" (ngModelChange)="markGoalEdited(goal)" [disabled]="published">
+
+        <label>Why this matters (optional)</label>
+        <textarea rows="2" [(ngModel)]="goal.why" (ngModelChange)="markGoalEdited(goal)" [disabled]="published"
+          placeholder="Optional, short."></textarea>
+
+        <div class="edit-warning" *ngIf="shouldWarnEdit(goal)">
+          Edited within 30 days. Direction compounds.
+        </div>
+      </article>
+    </div>
+
+    <div class="panel-actions">
+      <button class="ghost-btn" type="button" (click)="backToStep(1)">Back</button>
+      <button class="primary-btn" type="button" (click)="proceedToStep3()" [disabled]="published">Continue to reverse-engineering</button>
+    </div>
+
+    <div class="validation" *ngIf="validationErrors.length">
+      <div class="validation-title">Fix these before continuing</div>
+      <div class="validation-item" *ngFor="let error of validationErrors">{{ error }}</div>
+    </div>
+  </section>
+
+  <section class="flow-panel" *ngIf="currentStep === 3">
+    <div class="panel-head">
+      <h3>Reverse-engineer the plan</h3>
+      <p>Work on one goal at a time. Years, then months, then weeks. Outcomes only.</p>
+    </div>
+
+    <ng-container *ngIf="!published; else publishedDetails">
+      <div class="split">
+        <aside class="goal-list">
+          <button class="goal-pill" *ngFor="let goal of goalList; let i = index" (click)="selectGoal(i)"
+            [class.active]="selectedGoalIndex === i">
+            {{ goal.pillar }}
+            <span>{{ goal.title || 'Untitled goal' }}</span>
+          </button>
+        </aside>
+
+        <div class="editor">
+          <div class="editor-head">
+            <div>
+              <div class="editor-kicker">{{ selectedGoal().pillar }}</div>
+              <h4>{{ selectedGoal().title || 'Set the anchor first' }}</h4>
+            </div>
+            <div class="editor-actions">
+              <button class="ghost-btn" type="button" (click)="autoFillPlaceholders()" [disabled]="published">Auto-fill placeholders</button>
+            </div>
+          </div>
+
+          <div class="year-tabs">
+            <button *ngFor="let y of [1,2,3,4,5]; let yi = index" (click)="selectYear(yi)"
+              [class.active]="selectedYearIndex === yi">Year {{ y }}</button>
+          </div>
+
+          <div class="year-card">
+            <label>Year outcome</label>
+            <input type="text" [(ngModel)]="selectedYear().title" (ngModelChange)="save()" [disabled]="published"
+              placeholder="Yearly focus for this pillar.">
+            <label>Outcome statement</label>
+            <textarea rows="2" [(ngModel)]="selectedYear().outcome" (ngModelChange)="save()" [disabled]="published"
+              placeholder="Outcome, not tasks."></textarea>
+            <label>Measurable target</label>
+            <input type="text" [(ngModel)]="selectedYear().target" (ngModelChange)="save()" [disabled]="published"
+              placeholder="Binary or numeric target.">
+          </div>
+
+          <div class="month-grid">
+            <div class="month-card" *ngFor="let month of selectedYear().months; let m = index">
+              <div class="month-head">
+                <div>Month {{ m + 1 }}</div>
+                <button class="ghost-btn" type="button" (click)="removeMonth(m)"
+                  [disabled]="published || selectedYear().months.length <= 1">Remove</button>
+              </div>
+              <label>Monthly focus</label>
+              <input type="text" [(ngModel)]="month.title" (ngModelChange)="save()" [disabled]="published" placeholder="Outcome focus.">
+              <label>Monthly outcome</label>
+              <textarea rows="2" [(ngModel)]="month.outcome" (ngModelChange)="save()" [disabled]="published" placeholder="Reviewable monthly."></textarea>
+
+              <div class="week-list">
+                <div class="week-item" *ngFor="let week of month.weeks; let w = index">
+                  <label>Week {{ w + 1 }}</label>
+                  <input type="text" [(ngModel)]="week.title" (ngModelChange)="save()" [disabled]="published"
+                    placeholder="Milestone outcome.">
+                  <button class="ghost-btn" type="button" (click)="removeWeek(m, w)"
+                    [disabled]="published || month.weeks.length <= 1">Remove</button>
+                </div>
+                <button class="ghost-btn" type="button" (click)="addWeek(m)"
+                  [disabled]="published || month.weeks.length >= 5">Add week</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-actions">
+            <button class="ghost-btn" type="button" (click)="addMonth()"
+              [disabled]="published || selectedYear().months.length >= 3">
+              Add month
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="publish-panel">
+        <div>
+          <div class="publish-title">Publish the plan</div>
+          <p>Publishing locks the structure and starts long-term tracking. Reviews: monthly, quarterly, yearly.</p>
+          <div class="publish-meta" *ngIf="published">Published {{ publishedAt | date:'MMM d, y' }}</div>
+        </div>
+        <div class="publish-actions">
+          <button class="ghost-btn" type="button" (click)="exportPlan()">Export</button>
+          <button class="primary-btn" type="button" (click)="publishPlan()" [disabled]="published">Publish plan</button>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #publishedDetails>
+      <div class="details-panel">
+        <div>
+          <div class="publish-title">Plan published</div>
+          <p class="panel-copy">Structure is locked. Use Edit to return to planning mode.</p>
+          <div class="publish-meta" *ngIf="publishedAt">Published {{ publishedAt | date:'MMM d, y' }}</div>
+        </div>
+        <div class="publish-actions">
+          <button class="ghost-btn" type="button" (click)="exportPlan()">Export</button>
+          <button class="primary-btn" type="button" (click)="enterEditMode()">Edit plan</button>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card" *ngFor="let goal of goalList">
+          <div class="summary-title">{{ goal.pillar }}</div>
+          <div class="summary-line">{{ goal.title || 'Untitled goal' }}</div>
+          <div class="summary-meta">Success: {{ goal.success || 'Not set' }}</div>
+          <div class="summary-meta">Horizon: {{ goal.horizon || 'Not set' }}</div>
+          <div class="summary-years">
+            <div class="summary-year" *ngFor="let year of goal.years; let yi = index">
+              <div class="summary-year-title">Year {{ yi + 1 }}</div>
+              <div class="summary-year-line">{{ year.title || 'No yearly focus set' }}</div>
+              <div class="summary-year-meta">Outcome: {{ year.outcome || 'Not set' }}</div>
+              <div class="summary-year-meta">Target: {{ year.target || 'Not set' }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+
+    <div class="validation" *ngIf="validationErrors.length">
+      <div class="validation-title">Fix these before publishing</div>
+      <div class="validation-item" *ngFor="let error of validationErrors">{{ error }}</div>
+    </div>
+  </section>
+</main>
