@@ -55,16 +55,11 @@ interface MonthlyReview {
   lastMonthGrade: string; // Reflection on previous goals
 }
 
-interface PillarLists {
-  financial: string[];
-  physical: string[];
-  spiritual: string[];
-}
+type DashboardPillar = 'financial' | 'physical' | 'spiritual';
 
-interface PillarDrafts {
-  financial: string;
-  physical: string;
-  spiritual: string;
+interface PillarItem {
+  title: string;
+  meta: string;
 }
 
 interface DailyGoalItem {
@@ -132,14 +127,13 @@ export class DashboardComponent implements OnInit {
   showDailyLog = false;
   showWeeklyReview = false;
   showMonthlyReview = false;
-  pillarsEdit = false;
   setupComplete = false;
 
   // Data State
   settings: UserSettings = {
     misogiTitle: "Grand Canyon Rim-to-Rim",
     misogiDesc: "The ultimate endurance test. 24 miles. 5000ft elevation gain. One day.",
-    misogiDate: new Date(new Date().getFullYear(), 9, 25).toISOString(),
+    misogiDate: '',
     weightMode: 'LOSS',
     startWeight: 0,
     goalWeight: 0,
@@ -151,8 +145,8 @@ export class DashboardComponent implements OnInit {
   weeklyReviews: Record<string, WeeklyReview> = {};
   monthlyReviews: Record<string, MonthlyReview> = {};
   weightLog: Record<string, number> = {};
-  pillars: PillarLists = { financial: [], physical: [], spiritual: [] };
-  pillarDrafts: PillarDrafts = { financial: '', physical: '', spiritual: '' };
+  planPublished = false;
+  pillarItems: Record<DashboardPillar, PillarItem[]> = { financial: [], physical: [], spiritual: [] };
 
   todayState: DailyState = this.getEmptyState();
   todayLog: DailyLog = this.getEmptyLog();
@@ -203,6 +197,10 @@ export class DashboardComponent implements OnInit {
 
   get dayType(): DayType {
     return this.getDayType(this.today);
+  }
+
+  get showDayType(): boolean {
+    return this.settings.weightMode !== 'MAINTAIN';
   }
 
   get isWeighInToday(): boolean {
@@ -548,21 +546,8 @@ export class DashboardComponent implements OnInit {
     this.todayLog.tomorrow[key] = !this.todayLog.tomorrow[key];
   }
 
-  togglePillarsEdit() {
-    this.pillarsEdit = !this.pillarsEdit;
-  }
-
-  addPillar(kind: keyof PillarLists) {
-    const value = this.pillarDrafts[kind].trim();
-    if (!value) return;
-    this.pillars[kind].push(value);
-    this.pillarDrafts[kind] = '';
-    this.savePillars();
-  }
-
-  removePillar(kind: keyof PillarLists, index: number) {
-    this.pillars[kind].splice(index, 1);
-    this.savePillars();
+  private resetPillarItems() {
+    this.pillarItems = { financial: [], physical: [], spiritual: [] };
   }
 
   private getEmptyWeeklyReview(): WeeklyReview {
@@ -612,6 +597,8 @@ export class DashboardComponent implements OnInit {
   }
 
   getDayType(date: Date): DayType {
+    if (this.settings.weightMode === 'MAINTAIN') return 'EAT';
+    if (this.settings.weightMode === 'GAIN') return 'EAT';
     const day = date.getDay();
     if (day === 1 || day === 3 || day === 5) return 'FAST';
     return 'EAT';
@@ -700,15 +687,7 @@ export class DashboardComponent implements OnInit {
       }
     }
 
-    const storedPillars = localStorage.getItem('mp_pillars');
-    if (storedPillars) {
-      const parsed = JSON.parse(storedPillars);
-      this.pillars = {
-        financial: Array.isArray(parsed.financial) ? parsed.financial : [],
-        physical: Array.isArray(parsed.physical) ? parsed.physical : [],
-        spiritual: Array.isArray(parsed.spiritual) ? parsed.spiritual : []
-      };
-    }
+    this.loadPlanPillars();
   }
 
   private loadTodayState() {
@@ -810,9 +789,103 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  private savePillars() {
-    localStorage.setItem('mp_pillars', JSON.stringify(this.pillars));
+  private loadPlanPillars() {
+    this.resetPillarItems();
+    const storedPlan = localStorage.getItem('mp_five_year_plan');
+    if (!storedPlan) {
+      this.planPublished = false;
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(storedPlan);
+      const plan = parsed && parsed.goals ? parsed : { goals: Array.isArray(parsed) ? parsed : [], published: false };
+      this.planPublished = Boolean(plan.published);
+      if (!this.planPublished) return;
+
+      const now = this.today;
+      const planStart = plan.publishedAt ? new Date(plan.publishedAt) : now;
+      (plan.goals || []).forEach((goal: any) => {
+        const yearIndex = this.getPlanYearIndex(planStart, now);
+        const year = goal?.years?.[yearIndex];
+        if (!year) {
+          return;
+        }
+
+        const months = Array.isArray(year?.months) ? year.months : [];
+        const monthIndex = months.length > 0
+          ? Math.min(months.length - 1, this.getPlanMonthIndex(planStart, now))
+          : 0;
+        const month = months[monthIndex];
+        if (!month) {
+          return;
+        }
+
+        this.addPlanItem(
+          month?.pillarLink,
+          month?.title,
+          this.formatMeta(`Month ${monthIndex + 1}`, goal?.title, yearIndex)
+        );
+
+        const weeks = Array.isArray(month?.weeks) ? month.weeks : [];
+        const weekIndex = weeks.length > 0
+          ? Math.min(weeks.length - 1, this.getPlanWeekIndex(planStart, now))
+          : 0;
+        const week = weeks[weekIndex];
+        if (!week) {
+          return;
+        }
+        this.addPlanItem(
+          week?.pillarLink,
+          week?.title,
+          this.formatMeta(`Week ${weekIndex + 1}`, goal?.title, yearIndex)
+        );
+      });
+    } catch {
+      this.planPublished = false;
+    }
   }
+
+  private addPlanItem(pillar: DashboardPillar | undefined, title: string | undefined, meta: string) {
+    if (!pillar || !title) return;
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    this.pillarItems[pillar].push({ title: trimmed, meta });
+  }
+
+  private formatMeta(scope: string, goalTitle: string | undefined, yearIndex: number): string {
+    const goal = goalTitle && goalTitle.trim() ? goalTitle.trim() : 'Untitled goal';
+    return `${scope} • Year ${yearIndex + 1} • ${goal}`;
+  }
+
+  private getPlanYearIndex(planStart: Date, now: Date): number {
+    const monthsSinceStart = this.getMonthsBetween(planStart, now);
+    const index = Math.floor(monthsSinceStart / 12);
+    if (index < 0) return 0;
+    if (index > 4) return 4;
+    return index;
+  }
+
+  private getPlanMonthIndex(planStart: Date, now: Date): number {
+    const monthsSinceStart = this.getMonthsBetween(planStart, now);
+    const monthInYear = monthsSinceStart % 12;
+    return Math.min(2, Math.floor(monthInYear / 4));
+  }
+
+  private getPlanWeekIndex(planStart: Date, now: Date): number {
+    const daysSinceStart = Math.floor((now.getTime() - planStart.getTime()) / 86400000);
+    const weeksSinceStart = Math.max(0, Math.floor(daysSinceStart / 7));
+    const weeksInBlock = weeksSinceStart % 4;
+    return Math.min(4, weeksInBlock);
+  }
+
+  private getMonthsBetween(start: Date, end: Date): number {
+    const yearDiff = end.getFullYear() - start.getFullYear();
+    const monthDiff = end.getMonth() - start.getMonth();
+    const total = yearDiff * 12 + monthDiff;
+    return Math.max(0, total);
+  }
+
 
   private generateCalendar() {
     const year = this.currentMonth.getFullYear();

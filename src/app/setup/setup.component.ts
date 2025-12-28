@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 interface UserSettings {
@@ -22,9 +22,9 @@ interface UserSettings {
 })
 export class SetupComponent implements OnInit {
   settings: UserSettings = {
-    misogiTitle: 'Grand Canyon Rim-to-Rim',
-    misogiDesc: 'The ultimate endurance test. 24 miles. 5000ft elevation gain. One day.',
-    misogiDate: new Date(new Date().getFullYear(), 9, 25).toISOString(),
+    misogiTitle: '',
+    misogiDesc: '',
+    misogiDate: '',
     weightMode: 'LOSS',
     startWeight: 0,
     goalWeight: 0,
@@ -32,6 +32,8 @@ export class SetupComponent implements OnInit {
   };
 
   constructor(private router: Router) {}
+
+  submitted = false;
 
   ngOnInit() {
     const storedSettings = localStorage.getItem('mp_settings');
@@ -48,9 +50,11 @@ export class SetupComponent implements OnInit {
     }
   }
 
-  completeSetup() {
+  completeSetup(form: NgForm) {
+    this.submitted = true;
+    if (form.invalid) return;
     localStorage.setItem('mp_settings', JSON.stringify(this.settings));
     localStorage.setItem('mp_setup_complete', 'true');
-    this.router.navigate(['/']);
+    this.router.navigate(['/five-year']);
   }
 }

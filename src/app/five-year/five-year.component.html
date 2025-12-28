@@ -44,7 +44,7 @@
     <div class="panel-grid">
       <div class="panel-card">
         <div class="panel-title">Step 1: Copy the planning prompt</div>
-        <p class="panel-copy">Use this prompt in your LLM of choice. It enforces the system's structure.</p>
+        <p class="panel-copy">Use this prompt in your AI of choice ex. Gemeni, ChatGPT, Copilot, etc. It enforces the system's structure.</p>
         <textarea class="mono-block" rows="10" readonly>{{ llmPrompt }}</textarea>
         <button class="ghost-btn" type="button" (click)="copyPrompt()">Copy prompt</button>
       </div>
@@ -172,17 +172,31 @@
               </div>
               <label>Monthly focus</label>
               <input type="text" [(ngModel)]="month.title" (ngModelChange)="save()" [disabled]="published" placeholder="Outcome focus.">
-              <label>Monthly outcome</label>
-              <textarea rows="2" [(ngModel)]="month.outcome" (ngModelChange)="save()" [disabled]="published" placeholder="Reviewable monthly."></textarea>
+            <label>Monthly outcome</label>
+            <textarea rows="2" [(ngModel)]="month.outcome" (ngModelChange)="save()" [disabled]="published" placeholder="Reviewable monthly."></textarea>
+            <label>Pillar tie-in</label>
+            <select [(ngModel)]="month.pillarLink" (ngModelChange)="save()" [disabled]="published">
+              <option value="">None</option>
+              <option value="financial">Financial</option>
+              <option value="physical">Physical</option>
+              <option value="spiritual">Spiritual</option>
+            </select>
 
-              <div class="week-list">
-                <div class="week-item" *ngFor="let week of month.weeks; let w = index">
-                  <label>Week {{ w + 1 }}</label>
-                  <input type="text" [(ngModel)]="week.title" (ngModelChange)="save()" [disabled]="published"
-                    placeholder="Milestone outcome.">
-                  <button class="ghost-btn" type="button" (click)="removeWeek(m, w)"
-                    [disabled]="published || month.weeks.length <= 1">Remove</button>
-                </div>
+            <div class="week-list">
+              <div class="week-item" *ngFor="let week of month.weeks; let w = index">
+                <label>Week {{ w + 1 }}</label>
+                <input type="text" [(ngModel)]="week.title" (ngModelChange)="save()" [disabled]="published"
+                  placeholder="Milestone outcome.">
+                <label>Pillar tie-in</label>
+                <select [(ngModel)]="week.pillarLink" (ngModelChange)="save()" [disabled]="published">
+                  <option value="">None</option>
+                  <option value="financial">Financial</option>
+                  <option value="physical">Physical</option>
+                  <option value="spiritual">Spiritual</option>
+                </select>
+                <button class="ghost-btn" type="button" (click)="removeWeek(m, w)"
+                  [disabled]="published || month.weeks.length <= 1">Remove</button>
+              </div>
                 <button class="ghost-btn" type="button" (click)="addWeek(m)"
                   [disabled]="published || month.weeks.length >= 5">Add week</button>
               </div>
@@ -216,10 +230,12 @@
         <div>
           <div class="publish-title">Plan published</div>
           <p class="panel-copy">Structure is locked. Use Edit to return to planning mode.</p>
+          <p class="panel-copy">When ready, continue to the dashboard to run the system.</p>
           <div class="publish-meta" *ngIf="publishedAt">Published {{ publishedAt | date:'MMM d, y' }}</div>
         </div>
         <div class="publish-actions">
           <button class="ghost-btn" type="button" (click)="exportPlan()">Export</button>
+          <button class="ghost-btn" type="button" routerLink="/">Go to dashboard</button>
           <button class="primary-btn" type="button" (click)="enterEditMode()">Edit plan</button>
         </div>
       </div>

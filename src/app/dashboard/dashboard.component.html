@@ -340,12 +340,14 @@
 
         <div style="display:flex; justify-content:space-between; align-items:flex-end;">
           <div>
-            <h2 class="title" *ngIf="dayType === 'FAST'">Fast Day.</h2>
-            <h2 class="title" *ngIf="dayType === 'EAT'">Eat Day.</h2>
-            <p class="subtitle" *ngIf="dayType === 'FAST'">Water + Electrolytes + 1 Celsius. <br>Productivity is the
-              distraction from hunger.</p>
-            <p class="subtitle" *ngIf="dayType === 'EAT'">Protein first. Vegetables. Satiety. <br>Training day targets.
-            </p>
+            <ng-container *ngIf="showDayType">
+              <h2 class="title" *ngIf="dayType === 'FAST'">Fast Day.</h2>
+              <h2 class="title" *ngIf="dayType === 'EAT'">Eat Day.</h2>
+              <p class="subtitle" *ngIf="dayType === 'FAST'">Water + Electrolytes + 1 Celsius. <br>Productivity is the
+                distraction from hunger.</p>
+              <p class="subtitle" *ngIf="dayType === 'EAT'">Protein first. Vegetables. Satiety. <br>Training day targets.
+              </p>
+            </ng-container>
           </div>
         </div>
 
@@ -500,9 +502,13 @@
   <section class="grid" id="pillars">
     <div class="sectionTitle span12">
       <h2>Daily Pillars</h2>
-      <button class="icon-btn" (click)="togglePillarsEdit()">
-        {{ pillarsEdit ? 'Done' : 'Edit' }}
-      </button>
+    </div>
+
+    <div class="span12" *ngIf="!planPublished">
+      <div class="pillars-empty">
+        Set up your 5-year plan to populate pillars.
+        <a routerLink="/five-year">Open plan builder</a>
+      </div>
     </div>
 
     <article class="card pad span4">
@@ -510,15 +516,10 @@
         <h2>Financial</h2>
       </div>
 
-      <div class="pillars-add" *ngIf="pillarsEdit">
-        <input type="text" [(ngModel)]="pillarDrafts.financial" placeholder="Add item">
-        <button class="pillars-add-btn" (click)="addPillar('financial')">+</button>
-      </div>
-
-      <div class="pillars-list" *ngIf="pillars.financial.length; else noFinancial">
-        <div class="pillars-item" *ngFor="let item of pillars.financial; let i = index">
-          <span>{{ item }}</span>
-          <button class="pillars-trash" *ngIf="pillarsEdit" (click)="removePillar('financial', i)">🗑</button>
+      <div class="pillars-list" *ngIf="pillarItems.financial.length; else noFinancial">
+        <div class="pillars-item" *ngFor="let item of pillarItems.financial">
+          <div class="pillars-item-title">{{ item.title }}</div>
+          <div class="pillars-item-meta">{{ item.meta }}</div>
         </div>
       </div>
 
@@ -532,15 +533,10 @@
         <h2>Physical</h2>
       </div>
 
-      <div class="pillars-add" *ngIf="pillarsEdit">
-        <input type="text" [(ngModel)]="pillarDrafts.physical" placeholder="Add item">
-        <button class="pillars-add-btn" (click)="addPillar('physical')">+</button>
-      </div>
-
-      <div class="pillars-list" *ngIf="pillars.physical.length; else noPhysical">
-        <div class="pillars-item" *ngFor="let item of pillars.physical; let i = index">
-          <span>{{ item }}</span>
-          <button class="pillars-trash" *ngIf="pillarsEdit" (click)="removePillar('physical', i)">🗑</button>
+      <div class="pillars-list" *ngIf="pillarItems.physical.length; else noPhysical">
+        <div class="pillars-item" *ngFor="let item of pillarItems.physical">
+          <div class="pillars-item-title">{{ item.title }}</div>
+          <div class="pillars-item-meta">{{ item.meta }}</div>
         </div>
       </div>
 
@@ -554,15 +550,10 @@
         <h2>Spiritual</h2>
       </div>
 
-      <div class="pillars-add" *ngIf="pillarsEdit">
-        <input type="text" [(ngModel)]="pillarDrafts.spiritual" placeholder="Add item">
-        <button class="pillars-add-btn" (click)="addPillar('spiritual')">+</button>
-      </div>
-
-      <div class="pillars-list" *ngIf="pillars.spiritual.length; else noSpiritual">
-        <div class="pillars-item" *ngFor="let item of pillars.spiritual; let i = index">
-          <span>{{ item }}</span>
-          <button class="pillars-trash" *ngIf="pillarsEdit" (click)="removePillar('spiritual', i)">🗑</button>
+      <div class="pillars-list" *ngIf="pillarItems.spiritual.length; else noSpiritual">
+        <div class="pillars-item" *ngFor="let item of pillarItems.spiritual">
+          <div class="pillars-item-title">{{ item.title }}</div>
+          <div class="pillars-item-meta">{{ item.meta }}</div>
         </div>
       </div>
 
@@ -596,7 +587,7 @@
 
           <div style="display:flex; justify-content:space-between;">
             <span class="day-num">{{ day.date | date:'d' }}</span>
-            <div class="day-type" [ngClass]="day.dayType.toLowerCase()">{{ day.dayType }}</div>
+            <div class="day-type" *ngIf="showDayType" [ngClass]="day.dayType.toLowerCase()">{{ day.dayType }}</div>
           </div>
 
           <div *ngIf="day.isMisogi" class="misogi-marker">MISOGI</div>

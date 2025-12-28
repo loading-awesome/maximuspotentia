@@ -24,7 +24,7 @@
 
       <div class="setup-divider"></div>
 
-      <div class="setup-grid">
+      <form class="setup-grid" id="setupForm" #setupForm="ngForm" (ngSubmit)="completeSetup(setupForm)">
         <div class="setup-section span12">
           <div class="setup-section-title">Long-Term Direction</div>
           <div class="setup-section-note">THE MISOGI</div>
@@ -34,21 +34,26 @@
           </div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" [class.field-error]="submitted && misogiTitle.invalid">
           <label>Misogi Title</label>
-          <input type="text" [(ngModel)]="settings.misogiTitle" placeholder="Grand Canyon Rim-to-Rim">
+          <input type="text" name="misogiTitle" [(ngModel)]="settings.misogiTitle"
+            placeholder="Grand Canyon Rim-to-Rim"
+            required #misogiTitle="ngModel">
+          <div class="field-error-text" *ngIf="submitted && misogiTitle.invalid">Required.</div>
         </div>
-        <div class="form-group">
+        <div class="form-group" [class.field-error]="submitted && misogiDate.invalid">
           <label>Misogi Date</label>
-          <input type="date" [(ngModel)]="settings.misogiDate">
+          <input type="date" name="misogiDate" [(ngModel)]="settings.misogiDate" required #misogiDate="ngModel">
           <div class="field-hint">This date does not move.</div>
           <div class="field-hint" *ngIf="!settings.misogiDate">Pick a date that won’t move.</div>
+          <div class="field-error-text" *ngIf="submitted && misogiDate.invalid">Required.</div>
         </div>
-        <div class="form-group span12">
+        <div class="form-group span12" [class.field-error]="submitted && misogiDesc.invalid">
           <label>Misogi Description</label>
-          <textarea rows="3" [(ngModel)]="settings.misogiDesc"
-            placeholder="One sentence. Facts only."></textarea>
+          <textarea rows="3" name="misogiDesc" [(ngModel)]="settings.misogiDesc" required #misogiDesc="ngModel"
+            placeholder="The ultimate endurance test. 24 miles. 5000ft elevation gain. One day."></textarea>
           <div class="field-hint">One sentence. Facts only.</div>
+          <div class="field-error-text" *ngIf="submitted && misogiDesc.invalid">Required.</div>
         </div>
 
         <div class="setup-section span12">
@@ -56,31 +61,38 @@
           <div class="setup-section-copy">These numbers track trajectory, not daily success.</div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" [class.field-error]="submitted && weightMode.invalid">
           <label>Weight Mode</label>
-          <select [(ngModel)]="settings.weightMode">
+          <select name="weightMode" [(ngModel)]="settings.weightMode" required #weightMode="ngModel">
             <option [ngValue]="'LOSS'">Weight loss</option>
             <option [ngValue]="'MAINTAIN'">Weight maintenance</option>
             <option [ngValue]="'GAIN'">Weight gain</option>
           </select>
+          <div class="field-error-text" *ngIf="submitted && weightMode.invalid">Required.</div>
         </div>
 
-        <div class="form-group" *ngIf="settings.weightMode !== 'MAINTAIN'">
+        <div class="form-group" *ngIf="settings.weightMode !== 'MAINTAIN'"
+          [class.field-error]="submitted && startWeight.invalid">
           <label>Start Weight</label>
-          <input type="number" [(ngModel)]="settings.startWeight">
+          <input type="number" name="startWeight" [(ngModel)]="settings.startWeight" min="1" required
+            #startWeight="ngModel">
+          <div class="field-error-text" *ngIf="submitted && startWeight.invalid">Required.</div>
         </div>
-        <div class="form-group" *ngIf="settings.weightMode !== 'MAINTAIN'">
+        <div class="form-group" *ngIf="settings.weightMode !== 'MAINTAIN'"
+          [class.field-error]="submitted && goalWeight.invalid">
           <label>Goal Weight</label>
-          <input type="number" [(ngModel)]="settings.goalWeight">
+          <input type="number" name="goalWeight" [(ngModel)]="settings.goalWeight" min="1" required
+            #goalWeight="ngModel">
+          <div class="field-error-text" *ngIf="submitted && goalWeight.invalid">Required.</div>
         </div>
 
         <div class="setup-section span12">
           <div class="setup-section-title">Review Cadence</div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" [class.field-error]="submitted && weeklyReviewDay.invalid">
           <label>Weekly Ops Review Day</label>
-          <select [(ngModel)]="settings.weeklyReviewDay">
+          <select name="weeklyReviewDay" [(ngModel)]="settings.weeklyReviewDay" required #weeklyReviewDay="ngModel">
             <option [ngValue]="0">Sunday</option>
             <option [ngValue]="1">Monday</option>
             <option [ngValue]="2">Tuesday</option>
@@ -90,8 +102,9 @@
             <option [ngValue]="6">Saturday</option>
           </select>
           <div class="field-hint">One structured review per week. No daily reflection.</div>
+          <div class="field-error-text" *ngIf="submitted && weeklyReviewDay.invalid">Required.</div>
         </div>
-      </div>
+      </form>
 
       <div class="setup-next">
         <div class="setup-next-title">What Happens Next</div>
@@ -103,7 +116,7 @@
       </div>
 
       <div class="setup-actions">
-        <button class="setup-save-btn" (click)="completeSetup()">Begin Day One</button>
+        <button class="setup-save-btn" type="submit" form="setupForm">Continue to 5-Year Plan</button>
       </div>
     </article>
   </section>

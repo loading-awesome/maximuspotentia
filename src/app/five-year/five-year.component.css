@@ -342,8 +342,10 @@
 
 .year-card input,
 .year-card textarea,
+.year-card select,
 .month-card input,
-.month-card textarea {
+.month-card textarea,
+.month-card select {
   background: rgba(0, 0, 0, 0.6);
   border: 1px solid var(--line);
   color: var(--text);

@@ -4,15 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 type Pillar = 'Resources' | 'Body' | 'Skill' | 'Influence' | 'Freedom';
+type PillarLink = 'financial' | 'physical' | 'spiritual' | '';
 
 interface WeekMilestone {
   title: string;
+  pillarLink?: PillarLink;
 }
 
 interface MonthlyGoal {
   title: string;
   outcome: string;
   weeks: WeekMilestone[];
+  pillarLink?: PillarLink;
 }
 
 interface YearGoal {
@@ -87,6 +90,7 @@ export class FiveYearComponent implements OnInit {
     '- No tasks, habits, motivation, or tracking language.',
     '- Goals must include: title, description, definition of success, 5-year horizon date, justification ("why").',
     '- Each goal must include a 5-year reverse plan: yearly outcomes, monthly outcomes, weekly milestones.',
+    '- Each month and week must include pillarLink: financial, physical, spiritual, or "".',
     '- Tone: calm, neutral, non-judgmental.',
     '',
     'Step 1 - Clarifying Questions (ask first, then STOP)',
@@ -112,7 +116,7 @@ export class FiveYearComponent implements OnInit {
     '- Infer missing details conservatively.',
     '- Maintain balance across all five pillars.',
     '- Output the plan only in this exact structured format:',
-    '{ "goals": [ { "pillar": "Resources", "title": "", "description": "", "success": "", "horizon": "YYYY-MM-DD", "why": "", "years": [ { "title": "", "outcome": "", "target": "", "months": [ { "title": "", "outcome": "", "weeks": [ { "title": "" } ] } ] } ] } ] }'
+    '{ "goals": [ { "pillar": "Resources", "title": "", "description": "", "success": "", "horizon": "YYYY-MM-DD", "why": "", "years": [ { "title": "", "outcome": "", "target": "", "months": [ { "title": "", "outcome": "", "pillarLink": "", "weeks": [ { "title": "", "pillarLink": "" } ] } ] } ] } ] }'
   ].join('\n');
 
   readonly examplePlan = `{
@@ -130,7 +134,7 @@ export class FiveYearComponent implements OnInit {
           "outcome": "Ship a profitable core offer",
           "target": "$5k/month run rate",
           "months": [
-            { "title": "Validate offer", "outcome": "Proof of demand", "weeks": [ { "title": "Land 5 interviews" } ] }
+            { "title": "Validate offer", "outcome": "Proof of demand", "pillarLink": "financial", "weeks": [ { "title": "Land 5 interviews", "pillarLink": "financial" } ] }
           ]
         }
       ]
@@ -374,7 +378,8 @@ export class FiveYearComponent implements OnInit {
     return {
       title: '',
       outcome: '',
-      weeks: Array.from({ length: 1 }, () => ({ title: '' }))
+      weeks: Array.from({ length: 1 }, () => ({ title: '', pillarLink: '' })),
+      pillarLink: ''
     };
   }
 
@@ -439,14 +444,15 @@ export class FiveYearComponent implements OnInit {
     return months.map(month => ({
       ...this.buildMonthGoal(),
       ...month,
+      pillarLink: month?.pillarLink ?? '',
       weeks: this.normalizeWeeks(month?.weeks)
     }));
   }
 
   private normalizeWeeks(rawWeeks: any): WeekMilestone[] {
     const weeks = Array.isArray(rawWeeks) ? rawWeeks.slice(0, 5) : [];
-    if (weeks.length === 0) return [{ title: '' }];
-    return weeks.map(week => ({ title: week?.title || '' }));
+    if (weeks.length === 0) return [{ title: '', pillarLink: '' }];
+    return weeks.map(week => ({ title: week?.title || '', pillarLink: week?.pillarLink ?? '' }));
   }
 
   private parsePlan(raw: string): PlanData | null {
