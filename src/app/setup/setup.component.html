@@ -4,8 +4,8 @@
       <div class="mark" aria-hidden="true"></div>
       <div class="brand-title">
         <h1>Maximus Potentia</h1>
-        <a class="help-link" aria-label="Read the MP framework" title="Read the MP framework"
-          (click)="openFramework()">?</a>
+        <a class="help-link" routerLink="/explainer" aria-label="Read the MP framework"
+          title="Read the MP framework">?</a>
       </div>
     </div>
   </div>
@@ -19,7 +19,7 @@
         <p>Maximus Potentia is a daily operating system.</p>
         <p>You define direction once. The system governs the days.</p>
         <p>You’ll execute one designed day at a time.</p>
-        <button class="setup-link" (click)="openFramework()">Read the MP framework (5 min)</button>
+        <a class="setup-link" routerLink="/explainer">Read the MP framework (5 min)</a>
       </div>
 
       <div class="setup-divider"></div>
@@ -88,8 +88,8 @@
         <div class="setup-next-title">What Happens Next</div>
         <ul>
           <li>You’ll see one designed day at a time.</li>
-          <li>You’ll log facts, not feelings.</li>
-          <li>Progress is reviewed weekly.</li>
+          <li>You’ll plan your day, week & month.</li>
+          <li>Progress is reviewed weekly & monthly.</li>
         </ul>
       </div>
 
@@ -99,27 +99,3 @@
     </article>
   </section>
 </main>
-
-<div class="modal-backdrop" *ngIf="showFramework">
-  <div class="ops-modal-content">
-    <div class="ops-header">
-      <div>
-        <div class="tag">MP FRAMEWORK</div>
-        <h2>Read the Framework</h2>
-      </div>
-      <button class="ops-cancel-btn" (click)="closeFramework()">✕</button>
-    </div>
-
-    <div class="framework-body">
-      <p>Maximus Potentia is a daily operating system. It is not a challenge.</p>
-      <p>The Misogi is a fixed horizon that gives gravity to daily actions. It does not move.</p>
-      <p>Daily logs capture facts: protocol, actions, outputs. Not sentiment.</p>
-      <p>Progress is reviewed weekly so the system stays aligned.</p>
-    </div>
-
-    <div class="ops-btn-row">
-      <button class="ops-save-btn" (click)="closeFramework()">Return to Setup</button>
-      <a class="setup-link" routerLink="/explainer" (click)="closeFramework()">Open full framework</a>
-    </div>
-  </div>
-</div>

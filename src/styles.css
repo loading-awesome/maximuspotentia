@@ -147,10 +147,13 @@ header {
     height: 20px;
     border-radius: 999px;
     border: 1px solid var(--line);
+    background: none;
+    padding: 0;
     color: var(--muted);
     text-decoration: none;
     font-size: 12px;
     line-height: 1;
+    cursor: pointer;
 }
 
 .help-link:hover {

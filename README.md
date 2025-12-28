@@ -1,59 +1,48 @@
-# Mp
+# Maximus Potentia
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.0.
+Maximus Potentia (MP) is a daily operating system for consistent execution. It pairs a structured daily log with weekly and monthly debriefs so progress compounds over time. A Misogi provides long-horizon gravity, while the system focuses on day-level facts and outcomes.
 
-## Development server
+## What this app includes
 
-To start a local development server, run:
+- Daily log with facts-first tracking (deep work, steps, lift, post, no alcohol)
+- Daily goals surfaced from tomorrow planning
+- Weekly and monthly debriefs with goals and retrospectives
+- Calendar view with perfect-day logic
+- Pillars board for Financial, Physical, Spiritual focus
+- Setup flow to lock baseline and Misogi horizon
+- MP framework explainer page
+
+## Tech stack
+
+- Angular (standalone components)
+- TypeScript
+- LocalStorage for persistence
+
+## Local development
+
+Install dependencies and run the dev server:
 
 ```bash
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200/` in your browser. The app reloads on file changes.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Build
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Build output lands in `dist/`.
 
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Tests
 
 ```bash
 ng test
 ```
 
-## Running end-to-end tests
+## License
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Add a license if you intend to open source this project.

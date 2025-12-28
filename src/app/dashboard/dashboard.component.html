@@ -282,11 +282,11 @@
 
 
     <nav aria-label="Sections" *ngIf="setupComplete">
-      <a href="#day">Daily</a>
-      <a href="#focus">Focus</a>
-      <a href="#pillars">Pillars</a>
-      <a href="#calendar">Calendar</a>
-      <a href="#history">Logs</a>
+      <a [routerLink]="['/']" fragment="day">Daily</a>
+      <a [routerLink]="['/']" fragment="focus">Focus</a>
+      <a [routerLink]="['/']" fragment="pillars">Pillars</a>
+      <a [routerLink]="['/']" fragment="calendar">Calendar</a>
+      <a [routerLink]="['/']" fragment="history">Logs</a>
       <a (click)="toggleSettings()" style="cursor:pointer; color:var(--text)">⚙ Settings</a>
     </nav>
   </div>

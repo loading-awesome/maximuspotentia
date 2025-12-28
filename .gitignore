@@ -1,1 +1,5 @@
 node_modules
+.angular
+deploy.sh
+dist/
+.DS_Store

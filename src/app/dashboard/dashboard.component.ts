@@ -139,8 +139,8 @@ export class DashboardComponent implements OnInit {
     misogiTitle: "Grand Canyon Rim-to-Rim",
     misogiDesc: "The ultimate endurance test. 24 miles. 5000ft elevation gain. One day.",
     misogiDate: new Date(new Date().getFullYear(), 9, 25).toISOString(),
-    startWeight: 330,
-    goalWeight: 240,
+    startWeight: 0,
+    goalWeight: 0,
     weeklyReviewDay: 0 // Default Sunday
   };
 

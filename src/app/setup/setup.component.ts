@@ -24,14 +24,12 @@ export class SetupComponent implements OnInit {
     misogiTitle: 'Grand Canyon Rim-to-Rim',
     misogiDesc: 'The ultimate endurance test. 24 miles. 5000ft elevation gain. One day.',
     misogiDate: new Date(new Date().getFullYear(), 9, 25).toISOString(),
-    startWeight: 330,
-    goalWeight: 240,
+    startWeight: 0,
+    goalWeight: 0,
     weeklyReviewDay: 0
   };
 
   constructor(private router: Router) {}
-
-  showFramework = false;
 
   ngOnInit() {
     const storedSettings = localStorage.getItem('mp_settings');
@@ -47,13 +45,5 @@ export class SetupComponent implements OnInit {
     localStorage.setItem('mp_settings', JSON.stringify(this.settings));
     localStorage.setItem('mp_setup_complete', 'true');
     this.router.navigate(['/']);
-  }
-
-  openFramework() {
-    this.showFramework = true;
-  }
-
-  closeFramework() {
-    this.showFramework = false;
   }
 }
